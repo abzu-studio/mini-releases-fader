@@ -1,4 +1,18 @@
+<div align="center">
+
 # fader
+
+**Virtual audio strips and buses on PipeWire.**<br>
+The mixer of [Agent OS](https://github.com/abzu-studio/agent-os), on its own.
+
+[![Release](https://img.shields.io/github/v/release/abzu-studio/mini-releases-fader?label=release&color=3341c9&style=flat-square)](https://github.com/abzu-studio/mini-releases-fader/releases/latest)
+[![Signed](https://img.shields.io/badge/builds-signed-3341c9?style=flat-square)](https://github.com/abzu-studio/agent-os/blob/main/docs/supply-chain.md#tool-releases)
+[![Rust](https://img.shields.io/badge/rust-LTO-0c1117?style=flat-square)](https://github.com/abzu-studio/agent-os/tree/main/tools/crates/fader)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0c1117?style=flat-square)](LICENSE)
+
+[Install](#install) · [Releases](https://github.com/abzu-studio/mini-releases-fader/releases) · [Agent OS](https://github.com/abzu-studio/agent-os) · [Issues](https://github.com/abzu-studio/agent-os/issues)
+
+</div>
 
 The Agent OS mixer: a full virtual mixing desk on PipeWire, in the spirit of
 VoiceMeeter Potato, with its own look and a fraction of the weight.
@@ -62,7 +76,7 @@ nothing clicks. It does about 10 µs of work per quantum and adds no latency:
 no buffering, no lookahead, nothing between the strips and the buses but
 arithmetic.
 
-The window, the engine and [deck](../deck) (the companion app) share one
+The window, the engine and [deck](https://github.com/abzu-studio/agent-os/tree/main/tools/crates/deck) (the companion app) share one
 580-byte memory page (`$XDG_RUNTIME_DIR/fader`, `src/mix.rs`): the window and
 deck write parameters, the engine writes meter peaks into a copy for each
 reader, all as relaxed atomics. A knob takes effect on the
@@ -113,3 +127,23 @@ after `install.sh`: `systemctl --user start fader`.
 
 To remove: `systemctl --user disable --now fader`, then delete the service
 link and `~/.local/lib/ladspa/fader.so`.
+
+## Install
+
+In [Agent OS](https://github.com/abzu-studio/agent-os) it is already there. On its own, on any x86-64 Linux with
+a Wayland desktop: download the latest release, check its signature against
+the Agent OS release key, and put it on your `PATH`.
+
+```sh
+u=https://github.com/abzu-studio/mini-releases-fader/releases/latest/download
+curl -fLO $u/fader-x86_64.tar.gz -fLO $u/SHA256SUMS -fLO $u/SHA256SUMS.sig
+curl -fLo release-signers https://raw.githubusercontent.com/abzu-studio/agent-os/main/.github/release-signers
+ssh-keygen -Y verify -f release-signers -I release@agent-os -n file -s SHA256SUMS.sig < SHA256SUMS && sha256sum -c --ignore-missing SHA256SUMS
+tar xf fader-x86_64.tar.gz && install -Dm755 -t ~/.local/bin fader/fader
+```
+
+## Source
+
+This repository is a read-only mirror of
+[`tools/crates/fader`](https://github.com/abzu-studio/agent-os/tree/main/tools/crates/fader), updated on every change
+to it. Issues, ideas and pull requests go to [Agent OS](https://github.com/abzu-studio/agent-os).
